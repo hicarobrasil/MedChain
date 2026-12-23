@@ -1,0 +1,7 @@
+[run]
+source = app
+omit =
+    */test/*
+    */tests/*
+    */conftest.py
+    */test_*.py

@@ -32,7 +32,7 @@ from fastapi import BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import func
-from datetime import datetime, timedelta
+from time import time
 import logging
 from app.auth.dependencies import AccessTokenBearer, RefreshTokenBearer, get_current_user
 from app.auth.utils import make_password
@@ -453,7 +453,6 @@ def login_user(
     if patient_public_id:
         user_payload["id"] = patient_public_id
         user_payload["patient_public_id"] = patient_public_id
-        patient = db.query(PatientModel).filter(PatientModel.public_id == patient_public_id).first()
         if patient:
             user_payload["full_name"] = patient.user.full_name
             user_payload["cellphone"] = patient.cellphone
@@ -484,7 +483,7 @@ def refresh_access_token(token_details: dict = Depends(RefreshTokenBearer())):
     """Gera um novo access token a partir de um refresh token valido"""
     expiry_timestamp = token_details["exp"]
 
-    if datetime.fromtimestamp(expiry_timestamp) < datetime.utcnow():
+    if expiry_timestamp <= time():
         raise InvalidToken()
 
     new_access_token = create_access_token(user_data=token_details["user"])
@@ -497,7 +496,7 @@ def logout_user(token_details: dict = Depends(AccessTokenBearer())):
     jti = token_details["jti"]
     
     expiry = token_details["exp"]
-    ttl = expiry - int(datetime.utcnow().timestamp())
+    ttl = expiry - int(time())
     
     redis_client.add_token_to_blacklist(jti, ttl)
     

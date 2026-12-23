@@ -1,0 +1,462 @@
+{
+  "info": {
+    "name": "MedChain • API local",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:18765"
+    }
+  ],
+  "item": [
+    {
+      "name": "Bloquear acesso anônimo a pacientes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/patients/",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "const data = pm.response.json();",
+              "pm.test(\"Bloquear acesso anônimo a pacientes\", () => {",
+              "  pm.expect(typeof data.detail === \"string\" && data.detail.length > 0).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bloquear acesso anônimo a médicos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/doctors/",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "const data = pm.response.json();",
+              "pm.test(\"Bloquear acesso anônimo a médicos\", () => {",
+              "  pm.expect(typeof data.detail === \"string\" && data.detail.length > 0).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bloquear acesso anônimo a prontuários",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/medical-records/",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "const data = pm.response.json();",
+              "pm.test(\"Bloquear acesso anônimo a prontuários\", () => {",
+              "  pm.expect(typeof data.detail === \"string\" && data.detail.length > 0).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bloquear acesso anônimo a arquivos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/files/1/content/",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "const data = pm.response.json();",
+              "pm.test(\"Bloquear acesso anônimo a arquivos\", () => {",
+              "  pm.expect(typeof data.detail === \"string\" && data.detail.length > 0).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exigir token no perfil",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/auth/me",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "const data = pm.response.json();",
+              "pm.test(\"Exigir token no perfil\", () => {",
+              "  pm.expect(typeof data.detail === \"string\" && data.detail.length > 0).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validar campos de login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"invalido\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+              "const data = pm.response.json();",
+              "pm.test(\"Validar campos de login\", () => {",
+              "  pm.expect(Array.isArray(data.detail) && data.detail.some(e => e.loc.includes(\"email\"))).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cadastrar usuário",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/signup",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"Teste1234!\",\n  \"username\": \"{{username}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const id = \"mc\" + pm.variables.replaceIn(\"{{$guid}}\");",
+              "pm.variables.set(\"username\", id);",
+              "pm.variables.set(\"email\", id + \"@example.com\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "pm.test(\"Cadastrar usuário\", () => {",
+              "  pm.expect(data.user.email === pm.variables.get(\"email\") && !!data.user.uid && !(\"password\" in data.user)).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rejeitar cadastro duplicado",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/signup",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"Teste1234!\",\n  \"username\": \"{{username}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "const data = pm.response.json();",
+              "pm.test(\"Rejeitar cadastro duplicado\", () => {",
+              "  pm.expect(typeof data.detail === \"string\" && data.detail.length > 0).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ler e-mail simulado",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/test/mail/{{email}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test(\"Ler e-mail simulado\", () => {",
+              "  pm.expect(!!data.token).to.equal(true);",
+              "});",
+              "pm.variables.set(\"verification\", data.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirmar conta",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/auth/verify/{{verification}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test(\"Confirmar conta\", () => {",
+              "  pm.expect(!!data.message).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recusar senha incorreta",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"incorreta\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "const data = pm.response.json();",
+              "pm.test(\"Recusar senha incorreta\", () => {",
+              "  pm.expect(typeof data.detail === \"string\" && data.detail.length > 0).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Autenticar usuário",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"Teste1234!\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test(\"Autenticar usuário\", () => {",
+              "  pm.expect(!!data.access_token && !!data.refresh_token && data.token_type === \"bearer\" && data.user.email === pm.variables.get(\"email\")).to.equal(true);",
+              "});",
+              "pm.variables.set(\"access\", data.access_token);",
+              "pm.variables.set(\"refresh\", data.refresh_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar perfil",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/auth/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test(\"Consultar perfil\", () => {",
+              "  pm.expect(data.is_verified === true && data.email === pm.variables.get(\"email\") && !(\"password_hash\" in data)).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Renovar acesso",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/refresh-token",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refresh}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test(\"Renovar acesso\", () => {",
+              "  pm.expect(!!data.access_token).to.equal(true);",
+              "});",
+              "pm.variables.set(\"access\", data.access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Encerrar sessão",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/logout",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test(\"Encerrar sessão\", () => {",
+              "  pm.expect(!!data.message).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recusar token revogado",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/auth/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "const data = pm.response.json();",
+              "pm.test(\"Recusar token revogado\", () => {",
+              "  pm.expect(data.detail.includes(\"revogado\")).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -56,7 +56,7 @@ def create_access_token(
     """Cria token JWT com dados do usuario."""
     import datetime
     expiry = expiry_seconds or (settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60)
-    exp = datetime.datetime.utcnow() + datetime.timedelta(seconds=expiry)
+    exp = datetime.datetime.now(datetime.UTC) + datetime.timedelta(seconds=expiry)
     payload = {
         "user": user_data,
         "email": user_data.get("email"),
@@ -78,7 +78,7 @@ def create_url_safe_token(data: dict) -> str:
     import datetime
     payload = {
         **data,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=24),
+        "exp": datetime.datetime.now(datetime.UTC) + datetime.timedelta(hours=24),
     }
     return jwt.encode(
         payload,
